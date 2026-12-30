@@ -61,5 +61,17 @@ pub fn translate(key: TextKey) -> &'static str {
         TextKey::Clip => "클립:",
         TextKey::Speed => "속도:",
         TextKey::Loop => "반복",
+        TextKey::FileAssociations => "파일 연결",
+        TextKey::AssocPrompt => "3D 파일을 기본적으로 Mesh로 여시겠습니까?",
+        TextKey::MakeDefault => "기본값으로 설정",
+        TextKey::NotNow => "나중에",
+        TextKey::AssocDefault => "기본값",
+        TextKey::AssocNotDefault => "기본값 아님",
+        TextKey::AssocAll => "모두",
+        TextKey::AssocNotApplied => "시스템이 다음 형식에 변경을 적용하지 않았습니다:",
+        TextKey::AssocCommandFailed => "기본 앱에 접근할 수 없습니다.",
+        TextKey::AssocToolMissing => "xdg-mime을 찾을 수 없습니다. 이 옵션을 사용하려면 xdg-utils 패키지를 설치하세요.",
+        TextKey::AssocDesktopMissing => "사용할 수 없음: mesh.desktop이 이 시스템에 설치되어 있지 않습니다. 패키지로 Mesh를 설치하세요.",
+        TextKey::AssocHint => "변경하려면 파일 관리자의 ‘다른 앱으로 열기’에서 다른 프로그램을 선택하세요.",
     }
 }

@@ -1,4 +1,5 @@
 use crate::config::{Config, ModelPosition};
+use crate::file_assoc::{self, FileAssociations};
 use crate::i18n::{Language, TextKey};
 use egui::{Context, Pos2};
 
@@ -23,6 +24,8 @@ pub struct UiResponse {
     pub materials_changed: bool,
     pub projection_changed: bool,
     pub close_menu_requested: bool,
+    pub assoc_section_open: bool,
+    pub assoc_requested: Option<Vec<usize>>,
 }
 
 fn menu_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
@@ -46,12 +49,13 @@ pub fn render_context_menu(
     cfg: &mut Config,
     has_model: bool,
     export_formats: &[crate::loader::FileFormatInfo],
+    desktop_entry_installed: bool,
+    associations: &FileAssociations,
 ) -> UiResponse {
     ctx.global_style_mut(|s| s.animation_time = 0.0);
 
-    let wide_mode_id = egui::Id::new("menu_wide_mode");
-    let is_wide = ctx.data(|d| d.get_temp::<bool>(wide_mode_id).unwrap_or(false));
-    let menu_width = if is_wide { 230.0 } else { 170.0 };
+    let menu_width_id = egui::Id::new("menu_width");
+    let menu_width = ctx.data(|d| d.get_temp::<f32>(menu_width_id).unwrap_or(170.0));
 
     let export_menu_open_id = egui::Id::new("export_submenu_open");
     let mut submenu_open = ctx.data(|d| d.get_temp::<bool>(export_menu_open_id).unwrap_or(false));
@@ -278,13 +282,32 @@ pub fn render_context_menu(
                             });
                         });
 
+                        if file_assoc::SUPPORTED {
+                            let r_assoc = ui.collapsing(lang.t(TextKey::FileAssociations), |ui| {
+                                resp.assoc_requested = super::file_assoc::render_section(
+                                    ui,
+                                    lang,
+                                    desktop_entry_installed,
+                                    associations,
+                                );
+                            });
+                            resp.assoc_section_open = r_assoc.body_response.is_some();
+                        }
+
                         let should_be_wide = r_grid.body_response.is_some()
                             || r_axes.body_response.is_some()
                             || r_colors.body_response.is_some()
                             || r_controls.body_response.is_some();
 
-                        if should_be_wide != is_wide {
-                            ctx.data_mut(|d| d.insert_temp(wide_mode_id, should_be_wide));
+                        let wanted_width = if resp.assoc_section_open {
+                            310.0
+                        } else if should_be_wide {
+                            230.0
+                        } else {
+                            170.0
+                        };
+                        if wanted_width != menu_width {
+                            ctx.data_mut(|d| d.insert_temp(menu_width_id, wanted_width));
                             ctx.request_repaint();
                         }
 

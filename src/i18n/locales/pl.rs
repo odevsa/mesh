@@ -61,5 +61,17 @@ pub fn translate(key: TextKey) -> &'static str {
         TextKey::Clip => "Klip:",
         TextKey::Speed => "Prędkość:",
         TextKey::Loop => "Pętla",
+        TextKey::FileAssociations => "Skojarzenia plików",
+        TextKey::AssocPrompt => "Domyślnie otwierać pliki 3D w programie Mesh?",
+        TextKey::MakeDefault => "Ustaw domyślny",
+        TextKey::NotNow => "Nie teraz",
+        TextKey::AssocDefault => "Domyślny",
+        TextKey::AssocNotDefault => "Nie domyślny",
+        TextKey::AssocAll => "Wszystkie",
+        TextKey::AssocNotApplied => "System nie zastosował zmiany dla:",
+        TextKey::AssocCommandFailed => "Nie można uzyskać dostępu do programów domyślnych.",
+        TextKey::AssocToolMissing => "Nie znaleziono xdg-mime. Zainstaluj pakiet xdg-utils, aby użyć tej opcji.",
+        TextKey::AssocDesktopMissing => "Niedostępne: mesh.desktop nie jest zainstalowany w tym systemie. Zainstaluj Mesh z pakietu, aby użyć tej opcji.",
+        TextKey::AssocHint => "Aby to zmienić, wybierz inny program w „Otwórz za pomocą” w menedżerze plików.",
     }
 }

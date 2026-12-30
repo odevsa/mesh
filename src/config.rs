@@ -61,6 +61,8 @@ pub struct Config {
     #[serde(default)]
     pub projection: Projection,
     pub language: Language,
+    #[serde(default)]
+    pub file_assoc_prompted: bool,
 }
 
 impl Default for Config {
@@ -89,6 +91,7 @@ impl Default for Config {
             material_mode: MaterialMode::Material,
             projection: Projection::Perspective,
             language: Language::Auto,
+            file_assoc_prompted: false,
         }
     }
 }
@@ -177,5 +180,13 @@ mod tests {
         assert!((vec.x - (-1.0)).abs() < 1e-5);
         assert!((vec.y - (-1.0)).abs() < 1e-5);
         assert!((vec.z - 0.8165).abs() < 1e-4);
+    }
+
+    #[test]
+    fn test_config_from_older_version_was_not_prompted() {
+        let mut json = serde_json::to_value(Config::default()).unwrap();
+        json.as_object_mut().unwrap().remove("file_assoc_prompted");
+        let cfg: Config = serde_json::from_value(json).unwrap();
+        assert!(!cfg.file_assoc_prompted);
     }
 }

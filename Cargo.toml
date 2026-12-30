@@ -34,9 +34,11 @@ winres = "0.1"
 [package.metadata.winres]
 
 [package.metadata.deb]
+depends = "$auto, xdg-utils"
 assets = [
     ["target/release/mesh", "usr/bin/mesh", "755"],
     ["packaging/linux/mesh.desktop", "usr/share/applications/mesh.desktop", "644"],
+    ["packaging/linux/mesh-mime.xml", "usr/share/mime/packages/mesh.xml", "644"],
     ["packaging/linux/assets/icons/16x16/apps/mesh.png", "usr/share/icons/hicolor/16x16/apps/mesh.png", "644"],
     ["packaging/linux/assets/icons/32x32/apps/mesh.png", "usr/share/icons/hicolor/32x32/apps/mesh.png", "644"],
     ["packaging/linux/assets/icons/64x64/apps/mesh.png", "usr/share/icons/hicolor/64x64/apps/mesh.png", "644"],

@@ -4,6 +4,7 @@ mod app;
 mod camera;
 mod config;
 mod dialog;
+mod file_assoc;
 mod i18n;
 mod loader;
 mod render;
@@ -36,7 +37,8 @@ fn main() {
         Ok(c) => c,
         Err(e) => {
             eprintln!("Failed to load/create config: {}. Using defaults.", e);
-            Config::default()
+            // The answer could not be recorded reliably, so do not ask about file associations.
+            Config { file_assoc_prompted: true, ..Config::default() }
         }
     };
 

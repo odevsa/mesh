@@ -61,5 +61,17 @@ pub fn translate(key: TextKey) -> &'static str {
         TextKey::Clip => "クリップ:",
         TextKey::Speed => "速度:",
         TextKey::Loop => "ループ",
+        TextKey::FileAssociations => "ファイルの関連付け",
+        TextKey::AssocPrompt => "3Dファイルを既定でMeshで開きますか？",
+        TextKey::MakeDefault => "既定にする",
+        TextKey::NotNow => "後で",
+        TextKey::AssocDefault => "既定",
+        TextKey::AssocNotDefault => "既定ではない",
+        TextKey::AssocAll => "すべて",
+        TextKey::AssocNotApplied => "次の形式には変更が適用されませんでした:",
+        TextKey::AssocCommandFailed => "既定のアプリにアクセスできませんでした。",
+        TextKey::AssocToolMissing => "xdg-mimeが見つかりません。この機能を使うにはxdg-utilsパッケージをインストールしてください。",
+        TextKey::AssocDesktopMissing => "利用できません: mesh.desktopがこのシステムにインストールされていません。パッケージからMeshをインストールしてください。",
+        TextKey::AssocHint => "変更するには、ファイルマネージャーの「別のアプリで開く」で他のプログラムを選択してください。",
     }
 }

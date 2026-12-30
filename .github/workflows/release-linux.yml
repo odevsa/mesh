@@ -95,11 +95,13 @@ jobs:
           DEB_DIR="dist/${APP_NAME}-deb-${{ matrix.deb_arch }}"
           mkdir -p "${DEB_DIR}/usr/bin"
           mkdir -p "${DEB_DIR}/usr/share/applications"
+          mkdir -p "${DEB_DIR}/usr/share/mime/packages"
           mkdir -p "${DEB_DIR}/usr/share/icons/hicolor"
           mkdir -p "${DEB_DIR}/DEBIAN"
 
           install -m 755 "${BINARY}" "${DEB_DIR}/usr/bin/${APP_NAME}"
           install -m 644 "packaging/linux/${APP_NAME}.desktop" "${DEB_DIR}/usr/share/applications/${APP_NAME}.desktop"
+          install -m 644 "packaging/linux/${APP_NAME}-mime.xml" "${DEB_DIR}/usr/share/mime/packages/${APP_NAME}.xml"
           cp -r packaging/linux/assets/icons/hicolor/* "${DEB_DIR}/usr/share/icons/hicolor/"
 
           {
@@ -109,7 +111,7 @@ jobs:
             echo "Priority: optional"
             echo "Architecture: ${{ matrix.deb_arch }}"
             echo "Maintainer: Odevsa <dev.raphaelsa@gmail.com>"
-            echo "Depends: libc6, libgcc-s1"
+            echo "Depends: libc6, libgcc-s1, xdg-utils"
             echo "Homepage: https://github.com/odevsa/mesh"
             echo "Description: Fast, lightweight 3D mesh and model viewer written in Rust"
             echo " Mesh provides a high-performance 3D model viewer supporting STL, 3MF, OBJ, GLTF, GLB, and FBX formats."

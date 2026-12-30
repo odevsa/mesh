@@ -61,5 +61,17 @@ pub fn translate(key: TextKey) -> &'static str {
         TextKey::Clip => "Clipe:",
         TextKey::Speed => "Velocidade:",
         TextKey::Loop => "Repetir",
+        TextKey::FileAssociations => "Associação de Ficheiros",
+        TextKey::AssocPrompt => "Abrir ficheiros 3D com o Mesh por predefinição?",
+        TextKey::MakeDefault => "Predefinir",
+        TextKey::NotNow => "Agora não",
+        TextKey::AssocDefault => "Predefinido",
+        TextKey::AssocNotDefault => "Não predefinido",
+        TextKey::AssocAll => "Todos",
+        TextKey::AssocNotApplied => "O sistema não aplicou a alteração a:",
+        TextKey::AssocCommandFailed => "Não foi possível aceder às aplicações predefinidas.",
+        TextKey::AssocToolMissing => "O xdg-mime não foi encontrado. Instale o pacote xdg-utils para usar esta opção.",
+        TextKey::AssocDesktopMissing => "Indisponível: o mesh.desktop não está instalado neste sistema. Instale o Mesh através de um pacote para usar esta opção.",
+        TextKey::AssocHint => "Para mudar, escolha outro programa em “Abrir com” no gestor de ficheiros.",
     }
 }

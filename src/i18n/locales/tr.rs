@@ -61,5 +61,17 @@ pub fn translate(key: TextKey) -> &'static str {
         TextKey::Clip => "Klip:",
         TextKey::Speed => "Hız:",
         TextKey::Loop => "Döngü",
+        TextKey::FileAssociations => "Dosya İlişkilendirme",
+        TextKey::AssocPrompt => "3D dosyalar varsayılan olarak Mesh ile açılsın mı?",
+        TextKey::MakeDefault => "Varsayılan yap",
+        TextKey::NotNow => "Şimdi değil",
+        TextKey::AssocDefault => "Varsayılan",
+        TextKey::AssocNotDefault => "Varsayılan değil",
+        TextKey::AssocAll => "Tümü",
+        TextKey::AssocNotApplied => "Sistem değişikliği şunlara uygulamadı:",
+        TextKey::AssocCommandFailed => "Varsayılan uygulamalara erişilemedi.",
+        TextKey::AssocToolMissing => "xdg-mime bulunamadı. Bu seçeneği kullanmak için xdg-utils paketini kurun.",
+        TextKey::AssocDesktopMissing => "Kullanılamıyor: mesh.desktop bu sistemde kurulu değil. Bu seçeneği kullanmak için Mesh'i bir paketten kurun.",
+        TextKey::AssocHint => "Değiştirmek için dosya yöneticisindeki “Birlikte aç” bölümünden başka bir program seçin.",
     }
 }

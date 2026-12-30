@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Installed as /usr/share/mime/packages/mesh.xml.
+     Declares only the formats that shared-mime-info does not know. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="model/fbx">
+    <comment>Autodesk FBX 3D model</comment>
+    <comment xml:lang="pt_BR">Modelo 3D Autodesk FBX</comment>
+    <magic priority="50">
+      <match type="string" offset="0" value="Kaydara FBX Binary"/>
+    </magic>
+    <glob pattern="*.fbx"/>
+  </mime-type>
+  <mime-type type="model/vnd.collada+xml">
+    <comment>COLLADA 3D model</comment>
+    <comment xml:lang="pt_BR">Modelo 3D COLLADA</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.dae"/>
+  </mime-type>
+</mime-info>

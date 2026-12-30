@@ -61,5 +61,17 @@ pub fn translate(key: TextKey) -> &'static str {
         TextKey::Clip => "片段:",
         TextKey::Speed => "速度:",
         TextKey::Loop => "循环",
+        TextKey::FileAssociations => "文件关联",
+        TextKey::AssocPrompt => "默认使用 Mesh 打开 3D 文件？",
+        TextKey::MakeDefault => "设为默认",
+        TextKey::NotNow => "暂不",
+        TextKey::AssocDefault => "默认",
+        TextKey::AssocNotDefault => "非默认",
+        TextKey::AssocAll => "全部",
+        TextKey::AssocNotApplied => "系统未对以下格式应用更改:",
+        TextKey::AssocCommandFailed => "无法访问默认应用程序。",
+        TextKey::AssocToolMissing => "未找到 xdg-mime。请安装 xdg-utils 软件包以使用此选项。",
+        TextKey::AssocDesktopMissing => "不可用：此系统未安装 mesh.desktop。请通过软件包安装 Mesh 以使用此选项。",
+        TextKey::AssocHint => "如需更换，请在文件管理器的“打开方式”中选择其他程序。",
     }
 }

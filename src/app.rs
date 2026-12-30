@@ -1,9 +1,11 @@
 use crate::camera::{FixedCenterCamera, ORBIT_STEP};
 use crate::config::Config;
 use crate::dialog;
+use crate::file_assoc::{self, FileAssociations, Outcome};
 use crate::loader::{self, AnimationController, LoaderRegistry, MeshData};
 use crate::render::{SceneRenderer, Uniforms};
 use crate::scene::model;
+use crate::ui::file_assoc::{render_prompt, Prompt, PromptAction};
 use crate::ui::menu::{render_context_menu, UiResponse};
 use crate::ui::overlay;
 use glam::Vec3;
@@ -32,6 +34,12 @@ pub struct App {
     pub current_model_path: Option<std::path::PathBuf>,
     pub animation_controller: AnimationController,
     pub export_formats: Vec<crate::loader::FileFormatInfo>,
+    associations: FileAssociations,
+    desktop_entry_installed: bool,
+    assoc_section_open: bool,
+    assoc_prompt: Option<Prompt>,
+    /// Waiting for the startup check that decides whether to ask the question.
+    assoc_prompt_pending: bool,
 }
 
 impl App {
@@ -94,6 +102,15 @@ impl App {
 
         let export_formats = registry.exportable_formats();
 
+        let desktop_entry_installed =
+            file_assoc::SUPPORTED && file_assoc::is_desktop_entry_installed();
+        let assoc_prompt_pending = desktop_entry_installed && !cfg.file_assoc_prompted;
+        let mut associations = FileAssociations::default();
+        if assoc_prompt_pending {
+            let ctx = cc.egui_ctx.clone();
+            associations.refresh(move || ctx.request_repaint());
+        }
+
         Self {
             renderer,
             wgpu_render_state,
@@ -115,6 +132,11 @@ impl App {
             current_model_path: None,
             animation_controller: AnimationController::default(),
             export_formats,
+            associations,
+            desktop_entry_installed,
+            assoc_section_open: false,
+            assoc_prompt: None,
+            assoc_prompt_pending,
         }
     }
 
@@ -168,7 +190,11 @@ impl App {
     }
 
     fn reset_defaults(&mut self) {
-        self.cfg = Config::default();
+        self.cfg = Config {
+            // Not a preference: the question must not come back after a reset.
+            file_assoc_prompted: self.cfg.file_assoc_prompted,
+            ..Config::default()
+        };
         let _ = self.cfg.save();
         self.camera.projection = self.cfg.projection;
         self.rebuild_grid_and_axes();
@@ -323,6 +349,50 @@ impl App {
         }
     }
 
+    fn make_default(&mut self, ctx: &egui::Context, formats: Vec<usize>) {
+        let ctx = ctx.clone();
+        self.associations.make_default(formats, move || ctx.request_repaint());
+    }
+
+    /// Collects finished association jobs and shows the startup question if needed.
+    fn update_associations(&mut self) {
+        if !self.associations.poll() || !self.assoc_prompt_pending {
+            return;
+        }
+        self.assoc_prompt_pending = false;
+
+        let all_default = !matches!(self.associations.states(), Some(Ok(s)) if s.contains(&false));
+        if all_default || self.cfg.file_assoc_prompted {
+            return;
+        }
+        // Recorded before showing, so closing the window also counts as asked.
+        self.cfg.file_assoc_prompted = true;
+        match self.cfg.save() {
+            Ok(()) => self.assoc_prompt = Some(Prompt::Asking),
+            Err(e) => eprintln!("Failed to save config: {}", e),
+        }
+    }
+
+    fn render_association_prompt(&mut self, ctx: &egui::Context) {
+        let Some(prompt) = self.assoc_prompt else { return };
+        let failed = matches!(self.associations.outcome(), Some(o) if *o != Outcome::Applied);
+        let accepted = prompt == Prompt::Accepted && !self.associations.is_busy() && !failed;
+        // Everything may also have been associated through the settings meanwhile.
+        let all_default = matches!(self.associations.states(), Some(Ok(s)) if !s.contains(&false));
+        if accepted || all_default {
+            self.assoc_prompt = None;
+            return;
+        }
+        match render_prompt(ctx, self.cfg.language, prompt, &self.associations) {
+            Some(PromptAction::Accept) if !self.associations.is_busy() => {
+                self.assoc_prompt = Some(Prompt::Accepted);
+                self.make_default(ctx, (0..file_assoc::FORMATS.len()).collect());
+            }
+            Some(PromptAction::Dismiss) => self.assoc_prompt = None,
+            _ => {}
+        }
+    }
+
     fn render_ui(&mut self, ctx: &egui::Context) -> UiResponse {
         let mut ui_resp = UiResponse::default();
         let menu_open = self.camera.menu_open;
@@ -363,7 +433,7 @@ impl App {
         }
 
         if menu_open {
-            let menu_resp = render_context_menu(ctx, menu_pos, &mut self.cfg, has_model, &self.export_formats);
+            let menu_resp = render_context_menu(ctx, menu_pos, &mut self.cfg, has_model, &self.export_formats, self.desktop_entry_installed, &self.associations);
             let open_dialog = ui_resp.open_file_dialog || menu_resp.open_file_dialog;
             let close_menu = ui_resp.close_menu_requested || menu_resp.close_menu_requested;
             let open_about = ui_resp.open_about_requested || menu_resp.open_about_requested;
@@ -374,6 +444,22 @@ impl App {
             ui_resp.open_about_requested = open_about;
             ui_resp.export_format_requested = export_req;
         }
+
+        // Read the real system state every time the section is opened
+        if ui_resp.assoc_section_open && !self.assoc_section_open {
+            self.desktop_entry_installed = file_assoc::is_desktop_entry_installed();
+            if self.desktop_entry_installed {
+                let ctx = ctx.clone();
+                self.associations.refresh(move || ctx.request_repaint());
+            }
+        }
+        self.assoc_section_open = ui_resp.assoc_section_open;
+
+        if let Some(formats) = ui_resp.assoc_requested.take() {
+            self.make_default(ctx, formats);
+        }
+
+        self.render_association_prompt(ctx);
 
         overlay::render_about_dialog(ctx, &mut self.show_about, self.cfg.language);
         self.camera.about_open = self.show_about;
@@ -510,6 +596,7 @@ impl eframe::App for App {
 
         // Process incoming loaded meshes
         self.process_incoming_meshes();
+        self.update_associations();
 
         // 3D Viewport in CentralPanel
         egui::CentralPanel::default()
@@ -628,6 +715,8 @@ impl eframe::App for App {
                         } else if self.show_about {
                             self.show_about = false;
                             self.camera.about_open = false;
+                        } else if self.assoc_prompt.is_some() {
+                            self.assoc_prompt = None;
                         } else {
                             self.camera.should_close = true;
                         }
