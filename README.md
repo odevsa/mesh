@@ -86,7 +86,7 @@ Choose your preferred package format:
   ```
 - **Debian / Ubuntu** (`.deb`):
   ```bash
-  sudo dpkg -i mesh-*-linux-x86_64.deb
+  sudo apt install ./mesh-*-linux-x86_64.deb
   ```
 - **Portable Tarball** (`.tar.xz`): Extract and run the standalone `mesh` binary directly.
 
